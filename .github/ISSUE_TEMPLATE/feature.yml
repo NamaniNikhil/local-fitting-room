@@ -1,0 +1,54 @@
+name: Feature request
+description: Propose a change or a new capability.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem before the solution. Read the scope boundaries in
+        [CONTRIBUTING.md](https://github.com/NamaniNikhil/local-fitting-room/blob/main/CONTRIBUTING.md#scope-boundaries)
+        first — telemetry, billing, a build step, and video are out of scope.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way today? Who has this problem?
+      placeholder: "When I ..., I cannot ... because ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should change? If it touches the server contract, storage keys, or UI, say how.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches, including doing nothing, and why they are worse.
+    validations:
+      required: true
+
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy and security impact
+      description: Does this transmit, store, or log images, tokens, or page data? Does it add a network destination, spend money, or change a trust boundary? Write "None" if it does not.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-submission checks
+      options:
+        - label: I searched existing issues and discussions.
+          required: true
+        - label: I read the scope boundaries and believe this fits the project.
+          required: true

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Local Fitting Room — setup</title>
+    <link rel="stylesheet" href="ui.css" />
+    <style>
+      body {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 28px 24px 64px;
+      }
+
+      header.page {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+
+      .page-sub {
+        margin: 6px 0 0;
+        font-size: 12.5px;
+        color: var(--ink-3);
+        max-width: 62ch;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 13px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        box-shadow: var(--shadow-1);
+      }
+
+      .status-pill .detail {
+        font-size: 11px;
+        max-width: 240px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+
+      .stage-box {
+        position: relative;
+        aspect-ratio: 3 / 4;
+        border: 1px dashed var(--line-2);
+        border-radius: var(--r);
+        background: var(--paper-2);
+        overflow: hidden;
+      }
+
+      .stage-box > video,
+      .stage-box > img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        aspect-ratio: auto;
+        border: 0;
+        border-radius: 0;
+        object-fit: cover;
+      }
+
+      .stage-box > img {
+        background: var(--paper-2);
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: 128px 1fr;
+        gap: 14px;
+        align-items: start;
+      }
+
+      .split .controls {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .hint {
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: var(--ink-3);
+      }
+
+      #camera-idle {
+        padding: 14px 12px;
+      }
+
+      #camera-idle strong {
+        font-size: 12px;
+      }
+
+      #camera-idle span {
+        font-size: 11px;
+      }
+
+      .field-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 2px;
+      }
+
+      .field-label .label {
+        flex: none;
+      }
+
+      .field-label select {
+        flex: 1 1 auto;
+      }
+
+      #result-wrap {
+        display: none;
+      }
+
+      #result-wrap[data-has='1'] {
+        display: block;
+      }
+
+      #result {
+        display: block;
+        width: 100%;
+        max-height: 620px;
+        object-fit: contain;
+        border-radius: var(--r);
+        background: var(--ink);
+        animation: reveal 0.3s var(--ease);
+      }
+
+      @keyframes reveal {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+      }
+
+      details.diag {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: var(--r-lg);
+        box-shadow: var(--shadow-1);
+        padding: 0 16px;
+      }
+
+      details.diag > summary {
+        cursor: pointer;
+        padding: 14px 0;
+        font-size: 12.5px;
+        font-weight: 600;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--ink-2);
+      }
+
+      details.diag > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      details.diag > summary::after {
+        content: '+';
+        color: var(--ink-3);
+        font-weight: 400;
+      }
+
+      details.diag[open] > summary::after {
+        content: '−';
+      }
+
+      details.diag > .body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 0 0 16px;
+      }
+
+      .foot-note {
+        margin: 22px 0 0;
+        text-align: center;
+        font-size: 11px;
+        color: var(--ink-3);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="page">
+      <div>
+        <span class="wordmark">
+          <span class="mark">L</span>
+          Local<span class="qual">Fitting Room</span>
+        </span>
+        <p class="page-sub">
+          One photo of you, one garment image, one rendered still. Both images stay in this
+          browser profile; inference runs on your own server at
+          <code>127.0.0.1</code>.
+        </p>
+      </div>
+
+      <div class="status-pill">
+        <span class="dot" id="status-dot"></span>
+        <span id="status-label">Checking…</span>
+        <span class="detail" id="status-detail"></span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">You</span>
+          <span class="label">person_photo</span>
+        </div>
+
+        <div class="split">
+          <div class="stage-box">
+            <video id="video" playsinline muted hidden></video>
+            <img class="thumb" id="person-preview" alt="Saved photo" />
+          </div>
+
+          <div class="controls">
+            <div class="drop" id="camera-idle">
+              <strong>Camera is off</strong>
+              <span>Start it, or upload a photo from your desktop.</span>
+            </div>
+
+            <div class="actions" id="camera-actions" hidden>
+              <button type="button" class="btn primary" id="capture">Capture</button>
+              <button type="button" class="btn" id="stop-camera">Stop</button>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="btn" id="start-camera">Start camera</button>
+              <button type="button" class="btn" id="pick-person">Upload photo</button>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="btn ghost small danger" id="clear-person">
+                Remove photo
+              </button>
+            </div>
+
+            <p class="hint">Frame yourself head to knee. One still is captured, not video.</p>
+            <input type="file" id="person-file" accept="image/*" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Garment</span>
+          <span class="label">garment_image</span>
+        </div>
+
+        <div class="split">
+          <div class="stage-box">
+            <img class="thumb" id="garment-preview" alt="Saved garment" />
+          </div>
+
+          <div class="controls">
+            <div class="drop" id="garment-zone">
+              <strong>Drop a garment image</strong>
+              <span>A saved file, or an image dragged straight off a store page.</span>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="btn" id="pick-garment">Choose a file</button>
+              <button type="button" class="btn ghost small danger" id="clear-garment">
+                Remove
+              </button>
+            </div>
+
+            <div class="field-label">
+              <span class="label" for="category">Category</span>
+              <select id="category">
+                <option value="">auto</option>
+                <option value="top">top</option>
+                <option value="outerwear">outerwear</option>
+                <option value="dress">dress</option>
+                <option value="bottom">bottom</option>
+                <option value="shoes">shoes</option>
+              </select>
+            </div>
+
+            <input type="file" id="garment-file" accept="image/*" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="grid-column: 1 / -1">
+        <div class="card-head">
+          <span class="card-title">Test a try-on</span>
+          <span class="label">one request</span>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="run">Run try-on</button>
+          <span class="hint">Usually 15–20 s on the hosted backend.</span>
+        </div>
+
+        <div id="result-wrap">
+          <img id="result" alt="Try-on result" />
+        </div>
+      </section>
+    </div>
+
+    <details class="diag" style="margin-top: 16px">
+      <summary>Diagnostics</summary>
+      <div class="body">
+        <div id="diag" class="mono">collecting…</div>
+        <div class="actions">
+          <button type="button" class="btn small" id="copy-diag">Copy diagnostics</button>
+        </div>
+      </div>
+    </details>
+
+    <p class="foot-note">
+      No account, no telemetry, no remote image proxy — only your loopback server.
+    </p>
+
+    <script src="setup.js"></script>
+  </body>
+</html>

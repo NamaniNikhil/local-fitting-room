@@ -1,0 +1,23 @@
+Local Fitting Room
+Copyright 2026 Namani Nikhil
+
+This product is licensed under the Apache License, Version 2.0 (the
+"License"). You may obtain a copy of the License at:
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+No third-party source code is bundled in this repository. The extension is
+plain JavaScript and the server is Python standard library code written for
+this project. Icons and test fixtures that ship here are original project
+assets.
+
+CatVTON, OpenRouter, and the models they serve are optional external
+integrations. They are not distributed with this project, are not covered by
+this project's license, and remain subject to their own licenses and terms of
+service. Running either backend means accepting those terms separately.

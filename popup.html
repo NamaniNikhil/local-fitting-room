@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Local Fitting Room</title>
+    <link rel="stylesheet" href="ui.css" />
+    <style>
+      body {
+        width: 340px;
+        background: var(--paper);
+      }
+
+      .wrap {
+        padding: 14px 15px 13px;
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+      }
+
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .status-block {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .status-block .detail {
+        padding-left: 16px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .divider {
+        height: 1px;
+        background: var(--line);
+        margin: 0 -15px;
+      }
+
+      .photo-row {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+      }
+
+      .photo-thumb {
+        flex: none;
+        width: 46px;
+        height: 58px;
+        border-radius: var(--r-sm);
+        border: 1px solid var(--line);
+        background: var(--paper-2);
+        object-fit: cover;
+        display: none;
+      }
+
+      .photo-thumb[data-has='1'] {
+        display: block;
+      }
+
+      .photo-ph {
+        flex: none;
+        width: 46px;
+        height: 58px;
+        border-radius: var(--r-sm);
+        border: 1px dashed var(--line-2);
+        display: grid;
+        place-items: center;
+        color: var(--ink-3);
+        background: var(--paper-2);
+        font-size: 15px;
+      }
+
+      .photo-ph[data-has='1'] {
+        display: none;
+      }
+
+      .photo-text {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .photo-text .name {
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .photo-text .detail {
+        font-size: 11px;
+      }
+
+      .foot {
+        display: flex;
+        gap: 8px;
+      }
+
+      .foot .btn {
+        flex: 1 1 0;
+      }
+
+      .fine {
+        font-size: 10.5px;
+        line-height: 1.5;
+        color: var(--ink-3);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="top">
+        <span class="wordmark">
+          <span class="mark">L</span>
+          Local<span class="qual">Fitting Room</span>
+        </span>
+        <span class="chip" id="version">v1.2</span>
+      </div>
+
+      <div class="status-block">
+        <div class="status">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-label">Checking server…</span>
+        </div>
+        <div class="detail" id="status-detail"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="photo-row">
+        <img class="photo-thumb" id="photo-preview" alt="Saved photo" />
+        <div class="photo-ph" id="photo-placeholder">+</div>
+        <div class="photo-text">
+          <div class="name" id="photo-name">No photo yet</div>
+          <div class="detail" id="photo-note">Try-on needs one photo of you.</div>
+        </div>
+        <button class="btn small" type="button" id="edit-photo">Add</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div>
+        <span class="label" for="endpoint">Inference server</span>
+        <div class="field" style="margin-top: 6px">
+          <input type="url" id="endpoint" placeholder="http://127.0.0.1:8765" spellcheck="false" />
+        </div>
+        <div class="field" style="margin-top: 6px">
+          <input type="password" id="server-token" placeholder="Access token from the server" spellcheck="false" autocomplete="off" />
+          <button class="btn small" type="button" id="save-endpoint">Save</button>
+        </div>
+      </div>
+
+      <div class="foot">
+        <button class="btn primary" type="button" id="open-setup">Open fitting room setup</button>
+        <button class="btn" type="button" id="recheck" title="Check the server again">Check</button>
+      </div>
+
+      <p class="fine">Images stay in this browser profile. Inference runs on your own server.</p>
+
+      <input type="file" id="photo" accept="image/*" />
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

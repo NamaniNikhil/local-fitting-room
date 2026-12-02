@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and setup help
+    url: https://github.com/NamaniNikhil/local-fitting-room/discussions
+    about: Ask usage questions, share a setup, or discuss an idea before filing an issue.
+  - name: Report a security vulnerability
+    url: https://github.com/NamaniNikhil/local-fitting-room/security/advisories/new
+    about: Report vulnerabilities privately. Do not open a public issue.

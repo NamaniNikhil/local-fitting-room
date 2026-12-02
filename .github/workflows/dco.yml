@@ -1,0 +1,40 @@
+name: DCO
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dco-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  signoff:
+    name: Signed-off-by check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Every commit must carry a Signed-off-by trailer
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$BASE_REF"
+          status=0
+          while IFS= read -r sha; do
+            [ -n "$sha" ] || continue
+            if ! git log -1 --format=%B "$sha" | grep -qiE '^Signed-off-by: .+ <[^>]+>$'; then
+              echo "::error::Commit $sha is missing a 'Signed-off-by: Name <email>' trailer."
+              status=1
+            fi
+          done < <(git rev-list --no-merges "origin/${BASE_REF}..HEAD")
+          if [ "$status" -ne 0 ]; then
+            echo "Add the trailer with: git commit --amend -s (or git rebase --signoff)."
+            exit 1
+          fi
+          echo "All commits are signed off."

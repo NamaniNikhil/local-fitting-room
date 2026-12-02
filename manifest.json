@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Local Fitting Room",
+  "version": "1.3.0",
+  "description": "Open-source image try-on fitting room for any product page, backed by your own local or hosted inference server.",
+  "permissions": ["storage"],
+  "host_permissions": ["<all_urls>", "http://127.0.0.1/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_popup": "popup.html",
+    "default_title": "Local Fitting Room"
+  },
+  "options_ui": {
+    "page": "setup.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "content/gate.js",
+        "content/scan.js",
+        "content/buttons.js",
+        "content/session.js",
+        "content.js"
+      ],
+      "matches": ["<all_urls>"],
+      "run_at": "document_idle"
+    }
+  ]
+}

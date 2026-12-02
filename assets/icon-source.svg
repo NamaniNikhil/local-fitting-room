@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Local Fitting Room">
+  <rect width="128" height="128" rx="28" fill="#0f766e"/>
+  <polygon points="64.00,38.40 92.16,42.24 115.20,55.04 106.24,72.96 89.60,62.72 89.60,101.12 38.40,101.12 38.40,62.72 21.76,72.96 12.80,55.04 35.84,42.24" fill="#f8fafc"/>
+  <ellipse cx="64" cy="41" rx="12" ry="9.6" fill="#0f766e"/>
+  <ellipse cx="64" cy="44.5" rx="14.7" ry="7" fill="#0d9488"/>
+  <ellipse cx="64" cy="41" rx="12" ry="9.6" fill="#0f766e"/>
+</svg>

@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  extension-tests:
+    name: Extension tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        node: ['20', '22']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Run standalone test scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in tests/test-*.js; do
+            echo "::group::$f"
+            node "$f"
+            echo "::endgroup::"
+          done
+
+  python-tests:
+    name: Python tests (${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Byte-compile the server
+        run: python3 -m compileall -q server
+      - name: Run unittest suite
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+
+  repo-checks:
+    name: Repo checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Verify manifest
+        run: node scripts/verify-manifest.mjs
+      - name: Brand guard
+        run: node scripts/brand-guard.mjs
+      - name: Package extension
+        run: python3 scripts/package_extension.py
+      - name: Verify package contains only runtime files
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob
+          import zipfile
+
+          archives = glob.glob("dist/*.zip")
+          assert len(archives) == 1, archives
+          names = zipfile.ZipFile(archives[0]).namelist()
+          excluded = {"tests", "server", "docs", "scripts", ".github", "tools", "assets", "dist"}
+          leaked = [n for n in names if n.split("/")[0] in excluded]
+          assert not leaked, f"non-runtime entries in package: {leaked}"
+          for required in (
+              "manifest.json",
+              "background.js",
+              "content.js",
+              "content/gate.js",
+              "icons/icon128.png",
+          ):
+              assert required in names, f"missing from package: {required}"
+          print(f"package ok: {len(names)} entries")
+          PY

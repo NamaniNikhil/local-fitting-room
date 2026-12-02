@@ -1,0 +1,15 @@
+# Secrets — never commit a real key
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Local artifacts
+*.log
+.DS_Store
+dist/
